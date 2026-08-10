@@ -16,6 +16,7 @@ sources:
   - packages/admin-panel/components/personal-lab-workspace.tsx
   - packages/admin-panel/components/lab-quick-playground.tsx
   - packages/admin-panel/components/lab-proxy-inspector.tsx
+  - packages/admin-panel/components/lab-revision-workspace.tsx
   - packages/admin-panel/components/lab-advanced-workspace.tsx
   - packages/admin-panel/lib/api-client.ts
   - packages/admin-panel/lib/playground-service.ts
@@ -79,13 +80,21 @@ the entered filesystem paths to the platform. The Personal Lab separately owns
 its guided CSR issuance and certificate installation workflow.
 
 The Personal Lab page provisions and reads an OIDC-owned workspace through the
-Lab BFF. It displays a runnable sample, a quick policy-aware executor, a
-read-only proxy inspector, and advanced workflows for upstreams, revisions,
+Lab BFF. It displays a runnable sample, a quick policy-aware executor, a proxy
+inspector, an immutable revision editor, and advanced workflows for upstreams, revisions,
 deployments, products, apps, credentials, and audit. The inspector exposes each
 logical proxy's active routes, products and scopes, immutable revisions,
 operations, targets, and ordered policy configuration. The server-side executor
 only accepts resources from the active workspace and rewrites the selected
 deployment to its workspace hostname.
+
+From the inspector, `Create revision` opens a dedicated five-step workspace.
+It can hydrate the exact OpenAPI and Gateway source of any previous revision or
+start with a blank contract. The shared definition, routing, and policy editors
+produce a validated multipart import, show a normalized change summary, and
+then optionally deploy the new revision. Deploy and rollback actions wait for
+`/api/lab/runtime-sync`; PostgreSQL state is not presented as applied runtime
+state until all live gateway instances confirm the outbox version.
 
 The page keeps those responsibilities in four distinct reading bands: workspace
 context, quick execution, proxy inspection, and advanced construction. Runtime
@@ -127,7 +136,8 @@ Compose serves the panel on host port `8080`. `MANAGEMENT_API_URL`,
 
 Tests cover RFC 7636 S256 challenges, random URL-safe OIDC state, BFF token
 selection, session failure states, proxy draft reduction and step validity,
-Gateway YAML hydration and serialization, policy/path constraints, multipart
+Gateway YAML hydration and serialization, immutable revision source loading,
+revision difference summaries, policy/path constraints, multipart
 request formatting, playground destination constraints, OpenAPI request
 examples, managed OAuth execution and redaction, error-to-step mapping, and
 the rendered retry action. Local-agent parsing/session tests and Lab portal
@@ -141,7 +151,7 @@ Keycloak theme mount.
 - The session does not implement refresh tokens; users log in again after token
   expiry.
 - Automated browser tests are not yet part of the package suite.
-- Proxy drafts are intentionally not persisted across refreshes or navigation.
+- Proxy and revision drafts are intentionally not persisted across refreshes or navigation.
 
 ## Related Notes
 

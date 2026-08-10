@@ -3,7 +3,7 @@ title: How to Import and Deploy a Proxy Revision
 type: guide
 doc_status: current
 implementation_status: implemented
-last_verified: 2026-08-02
+last_verified: 2026-08-10
 tags:
   - type/guide
   - area/management-api
@@ -13,6 +13,7 @@ sources:
   - packages/database/src/proxy-revisions.ts
   - packages/database/src/proxy-deployments.ts
   - packages/gateway-core/src/runtime-sync/reloader.ts
+  - packages/admin-panel/components/lab-revision-workspace.tsx
 aliases:
   - Deploy a Proxy Revision
   - Roll Back a Proxy Revision
@@ -39,6 +40,20 @@ editing generated rows directly through Prisma.
   Panel BFF session.
 
 ## Steps
+
+### Personal Lab UI
+
+Open `Personal lab` → `Inspect lab proxies`, select a proxy, and choose `Create
+revision`. Choose a previous revision or a blank contract, then complete API
+definition, routing and policies, review, and deployment. `Use as starting
+point` opens the same flow for the currently inspected revision. Deploying an
+older revision from the inspector is a rollback.
+
+The revision editor copies source into browser draft state; it never patches a
+persisted revision. Changes to environment or upstream are selected only after
+the new revision exists.
+
+### Management API
 
 1. Create the logical proxy:
 

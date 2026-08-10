@@ -60,7 +60,7 @@ aliases: []
 | [[02-architecture/Multi-Client PKI\|Multi-Client PKI]] | current | implemented | 2026-08-09 |
 | [[02-architecture/Observability\|Observability]] | current | partial | 2026-07-27 |
 | [[02-architecture/Personal Gateway Lab\|Personal Gateway Lab]] | current | implemented | 2026-08-09 |
-| [[02-architecture/Proxy Revisions and Deployments\|Proxy Revisions and Deployments]] | current | implemented | 2026-08-02 |
+| [[02-architecture/Proxy Revisions and Deployments\|Proxy Revisions and Deployments]] | current | implemented | 2026-08-10 |
 | [[02-architecture/Public Developer Sandbox\|Public Developer Sandbox]] | current | partial | 2026-08-09 |
 | [[02-architecture/Routing Engine\|Routing Engine]] | current | implemented | 2026-07-31 |
 | [[02-architecture/Runtime Request Flow\|Runtime Request Flow]] | current | implemented | 2026-08-09 |
@@ -86,7 +86,7 @@ aliases: []
 | [[04-guides/How to Configure Application Authentication\|How to Configure Application Authentication]] | current | implemented | 2026-08-02 |
 | [[04-guides/How to Connect Local Keys to the Playground\|How to Connect Local Keys to the Playground]] | current | implemented | 2026-08-10 |
 | [[04-guides/How to Document the Project\|How to Document the Project]] | current | not-applicable | 2026-07-27 |
-| [[04-guides/How to Import and Deploy a Proxy Revision\|How to Import and Deploy a Proxy Revision]] | current | implemented | 2026-08-02 |
+| [[04-guides/How to Import and Deploy a Proxy Revision\|How to Import and Deploy a Proxy Revision]] | current | implemented | 2026-08-10 |
 | [[04-guides/How to Learn the Gateway with the Lab\|How to Learn the Gateway with the Lab]] | current | implemented | 2026-08-10 |
 | [[04-guides/How to Manage the Local Platform Lifecycle\|How to Manage the Local Platform Lifecycle]] | current | implemented | 2026-08-06 |
 | [[04-guides/How to Operate the PKI\|How to Operate the PKI]] | current | implemented | 2026-08-06 |
@@ -119,7 +119,7 @@ aliases: []
 | [[06-reference/Database Schema\|Database Schema]] | current | implemented | 2026-08-09 |
 | [[06-reference/Environment Variables\|Environment Variables]] | current | implemented | 2026-08-10 |
 | [[06-reference/gatewayctl Reference\|gatewayctl Reference]] | current | implemented | 2026-08-10 |
-| [[06-reference/Lab API Reference\|Lab API Reference]] | current | implemented | 2026-08-09 |
+| [[06-reference/Lab API Reference\|Lab API Reference]] | current | implemented | 2026-08-10 |
 | [[06-reference/Management API Endpoint Reference\|Management API Endpoint Reference]] | current | implemented | 2026-08-10 |
 | [[06-reference/policies/README\|Policy Reference Index]] | current | partial | 2026-07-27 |
 | [[06-reference/Policy Types\|Policy Types]] | current | partial | 2026-07-27 |

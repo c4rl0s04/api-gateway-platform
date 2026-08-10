@@ -12,6 +12,7 @@ sources:
   - packages/admin-panel/components/personal-lab-workspace.tsx
   - packages/admin-panel/components/lab-quick-playground.tsx
   - packages/admin-panel/components/lab-proxy-inspector.tsx
+  - packages/admin-panel/components/lab-revision-workspace.tsx
   - packages/admin-panel/components/lab-advanced-workspace.tsx
   - packages/management-api/src/services/lab-example.ts
 aliases:
@@ -76,9 +77,21 @@ policy, and runtime request fit together using the real gateway.
    - Create an application and its first approved credential.
    - Customize the consumer key or rotate the one-time secret.
    - Inspect audit events for each mutation.
-7. Import a second revision to change paths, targets, or policies. Deploy it and
-   observe automatic hot reload; deploy the older revision to practice rollback.
-8. Select `Reset` to revoke the current resources and rebuild a clean sample, or
+7. In `Inspect lab proxies`, select the logical proxy and choose `Create
+   revision`:
+   - Select an immutable revision as the starting point to preserve its source,
+     targets, and policies, or choose `Start from scratch`.
+   - Edit or replace the OpenAPI contract. Matching `operationId` values retain
+     their guided routing configuration.
+   - Edit the public base path, target paths, default policy pipeline, and
+     per-operation overrides.
+   - Review the detected differences and create the next immutable revision.
+   - Select a qual environment and upstream, then deploy. The page waits until
+     every live gateway confirms the returned outbox version.
+8. To practice rollback, select an older revision in the inspector, choose
+   `Deploy this revision`, and deploy it to the same environment. This creates
+   a new deployment-history row; it does not modify the old revision.
+9. Select `Reset` to revoke the current resources and rebuild a clean sample, or
    `Revoke workspace` when finished.
 
 ## Verification
@@ -87,6 +100,8 @@ policy, and runtime request fit together using the real gateway.
 - The sample API-key request returns `200` with the managed mock body.
 - OAuth tokens contain the workspace ID and fail against another hostname.
 - A deployed revision appears without restarting the gateway.
+- The previous revision remains readable with its original OpenAPI and Gateway
+  YAML after a new revision is created.
 - The proxy inspector marks that revision as deployed and shows its effective
   operation and policy configuration.
 - Lab resources do not appear in standard organization, proxy, product,

@@ -3,7 +3,7 @@ title: Proxy Revisions and Deployments
 type: architecture
 doc_status: current
 implementation_status: implemented
-last_verified: 2026-08-02
+last_verified: 2026-08-10
 tags:
   - type/architecture
   - area/database
@@ -13,6 +13,8 @@ sources:
   - packages/database/src/proxy-revisions.ts
   - packages/database/src/proxy-deployments.ts
   - packages/gateway-core/src/db/proxy-loader.ts
+  - packages/gateway-core/src/runtime-sync/reloader.ts
+  - packages/admin-panel/components/lab-revision-workspace.tsx
 aliases:
   - Immutable Proxy Revisions
 ---
@@ -62,8 +64,10 @@ flowchart LR
     REVISION --> DEPLOY["Deploy revision to environment"]
     DEPLOY --> RETIRE["Retire previous active deployment"]
     DEPLOY --> ACTIVE["Create new active deployment"]
-    ACTIVE --> RESTART["Restart gateway"]
-    RESTART --> LOAD["Load active revision snapshot"]
+    ACTIVE --> OUTBOX["Commit outbox version"]
+    OUTBOX --> REDIS["Publish Redis notification"]
+    REDIS --> LOAD["Build and validate candidate snapshot"]
+    LOAD --> SWAP["Atomically replace runtime registry"]
 ```
 
 Revision numbering is serialized by a PostgreSQL advisory lock. Deployment
@@ -96,8 +100,11 @@ same revision has existed in `qual`; `prod` requires the same revision in
 - OpenAPI schemas are stored but are not request/response validators yet.
 - Business imports contain only forward operations and implemented policies.
 - Products remain attached to the logical proxy, not an individual revision.
-- Hot reload, canary deployment, and multiple active revisions are not part of
-  the current model.
+- The Admin Panel can use an older revision as editable input, but saving always
+  imports a new immutable revision. Environment and upstream remain deployment
+  choices rather than revision fields.
+- Canary deployment and multiple active revisions in one proxy/environment are
+  not part of the current model.
 
 ## Sources
 

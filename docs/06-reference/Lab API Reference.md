@@ -3,7 +3,7 @@ title: Lab API Reference
 type: reference
 doc_status: current
 implementation_status: implemented
-last_verified: 2026-08-09
+last_verified: 2026-08-10
 tags:
   - type/reference
   - area/management-api
@@ -65,13 +65,17 @@ nor accepted.
 | `POST /api/lab/proxies/configured` | Multipart `name`, `openapi`, and `gateway`; creates proxy plus revision 1 atomically. |
 | `GET/POST /api/lab/proxies/:proxyId/revisions` | List immutable revisions, or import multipart `openapi` + `gateway`. |
 | `GET /api/lab/proxies/:proxyId/revisions/:revisionNumber` | Read normalized revision details. |
+| `GET /api/lab/proxies/:proxyId/revisions/:revisionNumber/openapi` | Download the exact OpenAPI source committed with the revision. |
+| `GET /api/lab/proxies/:proxyId/revisions/:revisionNumber/gateway-config` | Download the exact Gateway source committed with the revision. |
 | `GET /api/lab/proxies/:proxyId/deployments` | List active and retired workspace deployments. |
 | `POST /api/lab/proxies/:proxyId/revisions/:revisionNumber/deployments` | `{ "environmentId": "...", "upstreamId": "..." }`; qual environments only. |
 | `POST /api/lab/deployments/:deploymentId/retire` | Retire the active deployment and enqueue hot reload. |
+| `GET /api/lab/runtime-sync` | Return the latest outbox version and confirmation state of every live gateway instance. |
 
 Deployment responses include `runtimeRefreshRequired: false` and a queued
 `runtimeSync.version`. Routing becomes available when the gateway applies that
-outbox version.
+outbox version. The Admin Panel polls `runtime-sync`; a database deployment row
+alone is not treated as runtime confirmation.
 
 ### Products and environments
 
@@ -152,4 +156,3 @@ curl --request POST http://localhost:8080/api/lab/upstreams \
 - `packages/database/src/lab-upstreams.ts`
 
 See [[Personal Gateway Lab]], [[How to Learn the Gateway with the Lab]], and [[Debug Lab Isolation and Egress]].
-
