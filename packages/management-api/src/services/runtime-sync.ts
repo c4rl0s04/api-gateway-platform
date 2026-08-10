@@ -8,7 +8,6 @@ import {
   countPendingGatewayConfigChanges,
   getLatestGatewayConfigVersion,
 } from '@api-gateway/database';
-import type { AdminPrincipal } from '../auth/authorization.js';
 
 interface RuntimeStatusClient {
   scan(
@@ -36,7 +35,7 @@ const defaultStore: RuntimeStatusStore = {
 };
 
 export interface RuntimeSyncOperations {
-  getStatus(actor: AdminPrincipal): Promise<unknown>;
+  getStatus(actor: unknown): Promise<unknown>;
 }
 
 export class RuntimeSyncService implements RuntimeSyncOperations {
@@ -49,7 +48,7 @@ export class RuntimeSyncService implements RuntimeSyncOperations {
     });
   }
 
-  async getStatus(_actor: AdminPrincipal) {
+  async getStatus(_actor: unknown) {
     const [latestVersion, pendingChanges] = await Promise.all([
       this.store.latestVersion(),
       this.store.pendingCount(),

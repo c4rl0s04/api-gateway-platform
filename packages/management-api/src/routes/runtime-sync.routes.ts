@@ -9,4 +9,8 @@ export function registerRuntimeSyncRoutes(
     '/v1/runtime-sync',
     request => runtimeSync.getStatus(request.adminPrincipal),
   );
+  server.get(
+    '/lab/v1/runtime-sync',
+    request => runtimeSync.getStatus(request.labPrincipal),
+  );
 }

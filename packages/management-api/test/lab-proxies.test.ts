@@ -38,6 +38,30 @@ function operations(calls: unknown[]): LabProxyOperations {
 }
 
 describe('lab proxy routes', () => {
+  it('exposes runtime synchronization without requiring a platform membership', async () => {
+    const actors: unknown[] = [];
+    const server = buildServer({
+      config,
+      logger: false,
+      verifier: { verify: async () => ({ issuer: config.OIDC_ISSUER, subject: 'lab-owner', claims: {} }) },
+      runtimeSync: {
+        getStatus: async actor => {
+          actors.push(actor);
+          return { latestVersion: 18, pendingChanges: 0, gateways: [] };
+        },
+      },
+    });
+    const response = await server.inject({
+      method: 'GET',
+      url: '/lab/v1/runtime-sync',
+      headers: { authorization: 'Bearer token' },
+    });
+    assert.equal(response.statusCode, 200);
+    assert.equal(response.json().latestVersion, 18);
+    assert.deepEqual(actors[0], { issuer: config.OIDC_ISSUER, subject: 'lab-owner' });
+    await server.close();
+  });
+
   it('creates logical proxies and deploys revisions using upstream IDs', async () => {
     const calls: unknown[] = [];
     const server = buildServer({
