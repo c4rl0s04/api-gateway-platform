@@ -2,14 +2,16 @@ interface CreationStepNavProps {
   currentStep: number;
   highestStep: number;
   onSelect: (step: number) => void;
+  steps?: string[];
 }
 
-const steps = ['Identity', 'API definition', 'Routing & policies', 'Review'];
+const defaultSteps = ['Identity', 'API definition', 'Routing & policies', 'Review'];
 
 export function CreationStepNav({
   currentStep,
   highestStep,
   onSelect,
+  steps = defaultSteps,
 }: CreationStepNavProps) {
   return (
     <nav className="creation-step-nav" aria-label="Proxy creation progress">
