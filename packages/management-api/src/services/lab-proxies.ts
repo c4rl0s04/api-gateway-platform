@@ -24,6 +24,12 @@ export interface LabProxyOperations {
   importRevision(proxyId: string, input: ImportRevisionInput, principal: LabPrincipal): Promise<unknown>;
   listRevisions(proxyId: string, principal: LabPrincipal): Promise<unknown>;
   getRevision(proxyId: string, revisionNumber: number, principal: LabPrincipal): Promise<unknown>;
+  getRevisionSource(
+    proxyId: string,
+    revisionNumber: number,
+    source: 'openapi' | 'gateway',
+    principal: LabPrincipal,
+  ): Promise<string>;
   deploy(
     proxyId: string,
     revisionNumber: number,
@@ -95,6 +101,16 @@ export class LabProxyService implements LabProxyOperations {
   ) {
     const { actor } = await resolveLabRequestContext(principal);
     return this.revisions.getRevision(proxyId, revisionNumber, actor);
+  }
+
+  async getRevisionSource(
+    proxyId: string,
+    revisionNumber: number,
+    source: 'openapi' | 'gateway',
+    principal: LabPrincipal,
+  ) {
+    const { actor } = await resolveLabRequestContext(principal);
+    return this.revisions.getRevisionSource(proxyId, revisionNumber, source, actor);
   }
 
   async deploy(

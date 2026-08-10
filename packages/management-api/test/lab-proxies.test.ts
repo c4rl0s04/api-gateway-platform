@@ -31,6 +31,7 @@ function operations(calls: unknown[]): LabProxyOperations {
     importRevision: result,
     listRevisions: result,
     getRevision: result,
+    getRevisionSource: async (...args) => { calls.push(args); return 'openapi: 3.0.3'; },
     deploy: async (...args) => { calls.push(args); return { id: 'deployment-1', configVersion: 12 }; },
     retire: async (...args) => { calls.push(args); return { id: 'deployment-1', configVersion: 13 }; },
   };
@@ -101,6 +102,26 @@ describe('lab proxy routes', () => {
       openapiSource: 'openapi: 3.0.3',
       gatewayConfigSource: 'apiVersion: gateway.platform/v1',
     });
+    await server.close();
+  });
+
+  it('returns immutable revision sources through the lab ownership boundary', async () => {
+    const calls: unknown[] = [];
+    const server = buildServer({
+      config,
+      logger: false,
+      verifier: { verify: async () => ({ issuer: config.OIDC_ISSUER, subject: 'owner', claims: {} }) },
+      labProxies: operations(calls),
+    });
+    const response = await server.inject({
+      method: 'GET',
+      url: '/lab/v1/proxies/proxy-1/revisions/2/openapi',
+      headers: { authorization: 'Bearer token' },
+    });
+    assert.equal(response.statusCode, 200);
+    assert.match(response.headers['content-type'] ?? '', /application\/yaml/u);
+    assert.equal(response.body, 'openapi: 3.0.3');
+    assert.deepEqual((calls[0] as unknown[]).slice(0, 3), ['proxy-1', 2, 'openapi']);
     await server.close();
   });
 

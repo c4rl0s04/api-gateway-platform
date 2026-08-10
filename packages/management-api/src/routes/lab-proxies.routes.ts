@@ -138,6 +138,26 @@ export function registerLabProxyRoutes(server: FastifyInstance, proxies: LabProx
     try { return await proxies.getRevision(params.data.proxyId, params.data.revisionNumber, request.labPrincipal); }
     catch (error) { return sendError(reply, error); }
   });
+  for (const source of ['openapi', 'gateway-config'] as const) {
+    server.get<{ Params: { proxyId: string; revisionNumber: string } }>(
+      `/lab/v1/proxies/:proxyId/revisions/:revisionNumber/${source}`,
+      async (request, reply) => {
+        const params = revisionParams.safeParse(request.params);
+        if (!params.success) return reply.code(400).send({ error: 'invalid_request' });
+        try {
+          const content = await proxies.getRevisionSource(
+            params.data.proxyId,
+            params.data.revisionNumber,
+            source === 'openapi' ? 'openapi' : 'gateway',
+            request.labPrincipal,
+          );
+          return reply
+            .type(content.trimStart().startsWith('{') ? 'application/json' : 'application/yaml')
+            .send(content);
+        } catch (error) { return sendError(reply, error); }
+      },
+    );
+  }
   server.get<{ Params: { proxyId: string } }>('/lab/v1/proxies/:proxyId/deployments', async (request, reply) => {
     try { return await proxies.listDeployments(request.params.proxyId, request.labPrincipal); }
     catch (error) { return sendError(reply, error); }
