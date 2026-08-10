@@ -24,7 +24,7 @@ import type {
   ProxyRevisionSummary,
 } from '@/lib/api-client';
 import { labFetch } from '@/lib/lab-api';
-import { deployLabProxyRevision } from '@/lib/lab-revisions';
+import { deployLabProxyRevision, waitForLabRuntimeSync } from '@/lib/lab-revisions';
 
 interface LabUpstreamSummary {
   id: string;
@@ -190,21 +190,28 @@ export function LabProxyInspector({
 
   async function deploySelectedRevision() {
     if (!revision || !deployEnvironmentId || !deployUpstreamId) return;
+    let committed = false;
     setDeployBusy(true);
     setError('');
     setMessage('');
     try {
-      await deployLabProxyRevision({
+      const result = await deployLabProxyRevision({
         proxyId: selectedProxyId,
         revisionNumber: revision.revisionNumber,
         environmentId: deployEnvironmentId,
         upstreamId: deployUpstreamId,
       });
+      committed = true;
       setMessage(`Revision ${revision.revisionNumber} deployment queued for hot reload.`);
       setDeployOpen(false);
       setRefreshKey(current => current + 1);
+      await waitForLabRuntimeSync(result.runtimeSync.version);
+      setMessage(`Revision ${revision.revisionNumber} is active in the gateway runtime.`);
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : 'Revision deployment failed');
+      const detail = cause instanceof Error ? cause.message : 'Runtime confirmation timed out';
+      setError(committed
+        ? `Deployment is committed, but runtime confirmation is pending. ${detail}`
+        : detail);
     } finally {
       setDeployBusy(false);
     }

@@ -43,6 +43,7 @@ import {
   loadLabRevisionSources,
   summarizeLabRevisionChanges,
   validateLabProxyConfiguration,
+  waitForLabRuntimeSync,
   type LabRevisionImportResult,
 } from '@/lib/lab-revisions';
 
@@ -328,6 +329,7 @@ export function LabRevisionWorkspace({
 
   async function deploy() {
     if (!createdRevision || !environmentId || !upstreamIdValue) return;
+    let committed = false;
     setBusy(true);
     setError('');
     try {
@@ -337,11 +339,15 @@ export function LabRevisionWorkspace({
         environmentId,
         upstreamId: upstreamIdValue,
       });
+      committed = true;
       setRuntimeState(result.runtimeSync.state);
       await loadInventory();
+      await waitForLabRuntimeSync(result.runtimeSync.version);
       setRuntimeState('applied');
     } catch (cause) {
-      setError(failureMessage(cause));
+      setError(committed
+        ? `Deployment is committed, but runtime confirmation is still pending. ${failureMessage(cause)}`
+        : failureMessage(cause));
     } finally {
       setBusy(false);
     }

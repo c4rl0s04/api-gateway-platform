@@ -6,6 +6,7 @@ import {
   loadLabRevisionSources,
   summarizeLabRevisionChanges,
   validateLabProxyConfiguration,
+  waitForLabRuntimeSync,
 } from '../lib/lab-revisions';
 import {
   applyOpenApiInspection,
@@ -73,5 +74,32 @@ describe('lab revision client', () => {
     assert.deepEqual(changes.addedOperations, ['createAccount']);
     assert.deepEqual(changes.changedOperations, ['listAccounts']);
     assert.equal(previous.basePath, '/banking/v1');
+  });
+
+  it('waits until every live gateway confirms the deployment version', async () => {
+    let calls = 0;
+    const status = await waitForLabRuntimeSync(7, {
+      timeoutMs: 100,
+      intervalMs: 0,
+      delay: async () => undefined,
+      load: async () => {
+        calls += 1;
+        return {
+          latestVersion: 7,
+          pendingChanges: calls === 1 ? 1 : 0,
+          redisAvailable: true,
+          gateways: [{
+            instanceId: 'gateway-a',
+            state: 'applied',
+            appliedVersion: calls === 1 ? 6 : 7,
+            lastAppliedAt: new Date().toISOString(),
+            lastError: null,
+            synchronized: calls > 1,
+          }],
+        };
+      },
+    });
+    assert.equal(calls, 2);
+    assert.equal(status.gateways[0].appliedVersion, 7);
   });
 });

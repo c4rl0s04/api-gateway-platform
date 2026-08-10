@@ -3,6 +3,7 @@ import type {
   ProxyDeployment,
   ProxyRevisionDetail,
   RuntimeMutationResponse,
+  RuntimeSyncStatus,
 } from '@/lib/api-client';
 import { labFetch, labText } from '@/lib/lab-api';
 import {
@@ -11,6 +12,7 @@ import {
   type ProxyConfigurationValidation,
   type ProxyCreationDraft,
 } from '@/lib/proxy-creation';
+import { runtimeHasApplied } from '@/lib/proxy-control';
 
 export interface LabRevisionSources {
   openapi: string;
@@ -100,6 +102,29 @@ export function listLabEnvironments(): Promise<Environment[]> {
 
 export function listLabDeployments(proxyId: string): Promise<ProxyDeployment[]> {
   return labFetch<ProxyDeployment[]>(`proxies/${proxyId}/deployments`);
+}
+
+export async function waitForLabRuntimeSync(
+  targetVersion: number,
+  options: {
+    timeoutMs?: number;
+    intervalMs?: number;
+    load?: () => Promise<RuntimeSyncStatus>;
+    delay?: (milliseconds: number) => Promise<void>;
+  } = {},
+): Promise<RuntimeSyncStatus> {
+  const timeoutMs = options.timeoutMs ?? 15_000;
+  const intervalMs = options.intervalMs ?? 500;
+  const load = options.load ?? (() => labFetch<RuntimeSyncStatus>('runtime-sync'));
+  const delay = options.delay ?? (milliseconds => new Promise(resolve => setTimeout(resolve, milliseconds)));
+  const deadline = Date.now() + timeoutMs;
+  do {
+    const status = await load();
+    if (runtimeHasApplied(status, targetVersion)) return status;
+    if (Date.now() >= deadline) break;
+    await delay(intervalMs);
+  } while (true);
+  throw new Error(`Gateway did not confirm configuration version ${targetVersion} before the timeout.`);
 }
 
 function operationFingerprint(draft: ProxyCreationDraft, operationId: string): string | undefined {
