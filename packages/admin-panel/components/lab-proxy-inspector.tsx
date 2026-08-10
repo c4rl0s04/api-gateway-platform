@@ -6,20 +6,25 @@ import {
   ChevronRight,
   GitBranch,
   LoaderCircle,
+  Plus,
+  Rocket,
   Route,
   Search,
   Server,
   ShieldCheck,
 } from 'lucide-react';
+import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
 import type {
   ApiProxyDetail,
   ApiProxySummary,
+  Environment,
   ProxyDeployment,
   ProxyRevisionDetail,
   ProxyRevisionSummary,
 } from '@/lib/api-client';
 import { labFetch } from '@/lib/lab-api';
+import { deployLabProxyRevision } from '@/lib/lab-revisions';
 
 interface LabUpstreamSummary {
   id: string;
@@ -81,6 +86,13 @@ export function LabProxyInspector({
   const [loading, setLoading] = useState(false);
   const [revisionLoading, setRevisionLoading] = useState(false);
   const [error, setError] = useState('');
+  const [message, setMessage] = useState('');
+  const [refreshKey, setRefreshKey] = useState(0);
+  const [environments, setEnvironments] = useState<Environment[]>([]);
+  const [deployOpen, setDeployOpen] = useState(false);
+  const [deployEnvironmentId, setDeployEnvironmentId] = useState('');
+  const [deployUpstreamId, setDeployUpstreamId] = useState('');
+  const [deployBusy, setDeployBusy] = useState(false);
 
   const filteredProxies = useMemo(() => {
     const normalized = query.trim().toLowerCase();
@@ -97,7 +109,15 @@ export function LabProxyInspector({
     if (!proxies.some(candidate => candidate.id === selectedProxyId)) {
       setSelectedProxyId(proxies[0]?.id ?? '');
     }
-  }, [proxies, selectedProxyId]);
+  }, [proxies, refreshKey, selectedProxyId]);
+
+  useEffect(() => {
+    void labFetch<Environment[]>('environments').then(items => {
+      const qual = items.filter(item => item.stage === 'qual');
+      setEnvironments(qual);
+      setDeployEnvironmentId(current => current || qual[0]?.id || '');
+    }).catch(() => undefined);
+  }, []);
 
   useEffect(() => {
     if (!selectedProxyId) {
@@ -162,6 +182,34 @@ export function LabProxyInspector({
     [upstreams],
   );
 
+  useEffect(() => {
+    if (!upstreams.some(item => item.id === deployUpstreamId)) {
+      setDeployUpstreamId(upstreams.find(item => item.active)?.id ?? '');
+    }
+  }, [deployUpstreamId, upstreams]);
+
+  async function deploySelectedRevision() {
+    if (!revision || !deployEnvironmentId || !deployUpstreamId) return;
+    setDeployBusy(true);
+    setError('');
+    setMessage('');
+    try {
+      await deployLabProxyRevision({
+        proxyId: selectedProxyId,
+        revisionNumber: revision.revisionNumber,
+        environmentId: deployEnvironmentId,
+        upstreamId: deployUpstreamId,
+      });
+      setMessage(`Revision ${revision.revisionNumber} deployment queued for hot reload.`);
+      setDeployOpen(false);
+      setRefreshKey(current => current + 1);
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : 'Revision deployment failed');
+    } finally {
+      setDeployBusy(false);
+    }
+  }
+
   if (proxies.length === 0) return null;
 
   return (
@@ -171,7 +219,10 @@ export function LabProxyInspector({
           <span className="section-kicker">Deployed configuration</span>
           <h2 id="lab-proxy-inspector-title">Inspect lab proxies</h2>
         </div>
-        <span>{totalActiveDeployments} active deployment{totalActiveDeployments === 1 ? '' : 's'}</span>
+        <div className="lab-proxy-inspector-actions">
+          <span>{totalActiveDeployments} active deployment{totalActiveDeployments === 1 ? '' : 's'}</span>
+          {selectedProxyId && <Link className="secondary-command" href={`/lab/proxies/${selectedProxyId}/revisions/new`}><Plus />Create revision</Link>}
+        </div>
       </header>
 
       <div className="lab-proxy-inspector-grid">
@@ -237,6 +288,7 @@ export function LabProxyInspector({
               </header>
 
               {error && <div className="alert error" role="alert">{error}</div>}
+              {message && <div className="alert success" role="status">{message}</div>}
 
               <section className="lab-deployment-evidence" aria-labelledby="lab-deployments-title">
                 <header><Server /><div><h4 id="lab-deployments-title">Active deployments</h4><p>The routes currently loaded by the workspace runtime.</p></div></header>
@@ -288,6 +340,17 @@ export function LabProxyInspector({
                       <div><dt>Content hash</dt><dd><code>{revision.contentHash.slice(0, 20)}</code></dd></div>
                       <div><dt>Operations</dt><dd>{revision.operations.length}</dd></div>
                     </dl>
+                    <div className="lab-revision-actions">
+                      <Link className="secondary-command" href={`/lab/proxies/${selectedProxyId}/revisions/new?sourceRevision=${revision.revisionNumber}`}><GitBranch />Use as starting point</Link>
+                      <button className="secondary-command" type="button" onClick={() => setDeployOpen(current => !current)}><Rocket />{activeDeployments.some(item => item.revision.revisionNumber === revision.revisionNumber) ? 'Deploy elsewhere' : 'Deploy this revision'}</button>
+                    </div>
+                    {deployOpen && (
+                      <div className="lab-revision-deploy-controls">
+                        <label><span>Qual environment</span><select value={deployEnvironmentId} onChange={event => setDeployEnvironmentId(event.target.value)}>{environments.map(environment => <option key={environment.id} value={environment.id}>{environment.region.toUpperCase()} · QUAL</option>)}</select></label>
+                        <label><span>Upstream</span><select value={deployUpstreamId} onChange={event => setDeployUpstreamId(event.target.value)}>{upstreams.filter(item => item.active).map(item => <option key={item.id} value={item.id}>{item.name} · {item.kind}</option>)}</select></label>
+                        <button className="primary-command" type="button" disabled={deployBusy || !deployEnvironmentId || !deployUpstreamId} onClick={() => void deploySelectedRevision()}>{deployBusy ? <><LoaderCircle className="is-spinning" />Deploying</> : activeDeployments.some(item => item.environmentId === deployEnvironmentId && item.revision.revisionNumber > revision.revisionNumber) ? 'Roll back to revision' : 'Deploy revision'}</button>
+                      </div>
+                    )}
                     <div className="lab-operation-evidence-list">
                       {revision.operations.map(operation => (
                         <article key={operation.id}>
