@@ -1091,6 +1091,73 @@ try {
     throw new Error('Lab API keys were not constrained to their workspace hostname');
   }
 
+  const sampleRevisionNumber = firstLab.sample.revision.revisionNumber;
+  const [sampleOpenApi, sampleGatewayConfig] = await Promise.all([
+    lab(firstLabToken, `proxies/${firstLab.sample.proxy.id}/revisions/${sampleRevisionNumber}/openapi`),
+    lab(firstLabToken, `proxies/${firstLab.sample.proxy.id}/revisions/${sampleRevisionNumber}/gateway-config`),
+  ]);
+  const revisedGatewayConfig = typeof sampleGatewayConfig === 'string'
+    ? JSON.parse(sampleGatewayConfig)
+    : structuredClone(sampleGatewayConfig);
+  revisedGatewayConfig.basePath = '/lab/banking/v2';
+  const revisionBundle = new FormData();
+  revisionBundle.set('openapi', new Blob([
+    typeof sampleOpenApi === 'string' ? sampleOpenApi : JSON.stringify(sampleOpenApi),
+  ], { type: 'application/json' }), 'openapi.json');
+  revisionBundle.set('gateway', new Blob([
+    JSON.stringify(revisedGatewayConfig),
+  ], { type: 'application/json' }), 'gateway.json');
+  const secondLabRevision = await lab(
+    firstLabToken,
+    `proxies/${firstLab.sample.proxy.id}/revisions`,
+    { method: 'POST', body: revisionBundle },
+  );
+  const secondLabDeployment = await lab(
+    firstLabToken,
+    `proxies/${firstLab.sample.proxy.id}/revisions/${secondLabRevision.revisionNumber}/deployments`,
+    {
+      method: 'POST',
+      body: JSON.stringify({
+        environmentId: firstLab.sample.environment.id,
+        upstreamId: firstLab.sample.upstream.id,
+      }),
+    },
+  );
+  await waitForConfigVersion(secondLabDeployment.runtimeSync.version);
+  const revisedLabRoute = await gatewayCurl([
+    '--header', `x-api-key: ${firstLabCredential.consumerKey}`,
+    '--output', '/dev/null', '--write-out', '%{http_code}',
+    `${firstLabOrigin}/lab/banking/v2/accounts`,
+  ]);
+  const replacedLabRoute = await gatewayCurl([
+    '--header', `x-api-key: ${firstLabCredential.consumerKey}`,
+    '--output', '/dev/null', '--write-out', '%{http_code}',
+    `${firstLabOrigin}/lab/banking/v1/accounts`,
+  ]);
+  if (revisedLabRoute.stdout !== '200' || replacedLabRoute.stdout !== '404') {
+    throw new Error('Lab revision deployment did not hot-reload the revised base path');
+  }
+  const labRollback = await lab(
+    firstLabToken,
+    `proxies/${firstLab.sample.proxy.id}/revisions/${sampleRevisionNumber}/deployments`,
+    {
+      method: 'POST',
+      body: JSON.stringify({
+        environmentId: firstLab.sample.environment.id,
+        upstreamId: firstLab.sample.upstream.id,
+      }),
+    },
+  );
+  await waitForConfigVersion(labRollback.runtimeSync.version);
+  const restoredLabRoute = await gatewayCurl([
+    '--header', `x-api-key: ${firstLabCredential.consumerKey}`,
+    '--output', '/dev/null', '--write-out', '%{http_code}',
+    `${firstLabOrigin}/lab/banking/v1/accounts`,
+  ]);
+  if (restoredLabRoute.stdout !== '200') {
+    throw new Error('Lab revision rollback did not restore the previous route');
+  }
+
   const firstLabTokenResponse = await oauthClientCredentialsAt(
     firstLabOrigin,
     firstLabCredential.consumerKey,
