@@ -3,7 +3,7 @@ title: Security and Identity
 type: map
 doc_status: current
 implementation_status: not-applicable
-last_verified: 2026-08-10
+last_verified: 2026-09-02
 tags:
   - type/map
   - area/security
@@ -23,11 +23,28 @@ aliases:
 This area separates client authentication, product authorization, token
 issuance, certificate trust, and OIDC-based administrator access.
 
+## Learning Path
+
+For readers with basic HTTP knowledge who are new to API security:
+
+1. [[Client Identity and API Authorization]] — learn the shared identity and
+   permission model.
+2. [[TLS and mTLS at the Gateway]] — understand keys, certificates, CAs, and
+   the Envoy handshake boundary.
+3. [[OAuth 2.0 for Machine-to-Machine Access]] — follow both supported token
+   grants from client authentication to API access.
+4. [[JWTs, Assertions, and Access Tokens]] — distinguish the signed artifacts
+   used by those flows.
+5. [[Choosing a Client Authentication Method]] — compare API key, Client
+   Credentials, JWT Bearer, and direct mTLS.
+
 ## Recommended Reading
 
+After the concepts above, continue with:
+
 1. [[Authentication and Authorization]]
-2. [[OAuth 2.0]]
-3. [[Multi-Client PKI]]
+2. [[Multi-Client PKI]]
+3. [[OAuth 2.0]]
 4. [[Control Plane Flow]]
 5. [[How to Configure Application Authentication]]
 6. [[Local Client Agent Architecture]]

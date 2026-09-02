@@ -3,7 +3,7 @@ title: "JWT Validation"
 type: policy
 doc_status: current
 implementation_status: planned
-last_verified: 2026-07-27
+last_verified: 2026-09-02
 tags:
   - type/policy
   - area/policies
@@ -16,6 +16,9 @@ aliases: []
 
 > [!summary] At a glance
 > Gateway-issued OAuth access tokens are verified, but arbitrary external JWTs remain unsupported.
+
+See [[JWTs, Assertions, and Access Tokens]] for JWT structure and the different
+roles JWTs play in this platform.
 
 ## Current Support
 

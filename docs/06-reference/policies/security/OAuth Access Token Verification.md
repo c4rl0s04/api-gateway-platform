@@ -3,7 +3,7 @@ title: "OAuth Access Token Verification"
 type: policy
 doc_status: current
 implementation_status: implemented
-last_verified: "2026-07-29"
+last_verified: "2026-09-02"
 tags:
   - type/policy
   - area/security
@@ -19,6 +19,10 @@ aliases:
 
 > [!summary] At a glance
 > `oauth-access-token` verifies only gateway-issued RS256 Bearer tokens and authorizes the current environment, proxy, and required scopes without PostgreSQL.
+
+See [[JWTs, Assertions, and Access Tokens]] for JWT signature and claim
+fundamentals, and [[OAuth 2.0 for Machine-to-Machine Access]] for the complete
+token exchange.
 
 ## Current Support
 

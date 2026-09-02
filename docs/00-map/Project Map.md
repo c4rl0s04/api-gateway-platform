@@ -3,7 +3,7 @@ title: Project Map
 type: map
 doc_status: current
 implementation_status: partial
-last_verified: 2026-08-09
+last_verified: 2026-09-02
 tags:
   - type/map
   - area/project
@@ -40,6 +40,7 @@ aliases: []
 | Trace runtime synchronization | [[Control Plane]] | [[Hot Reload Sync]] |
 | Work on policies | [[Data Plane]] | [[Policy Reference Index]] |
 | Configure client authentication | [[Security and Identity]] | [[Authentication and Authorization]] |
+| Learn client authentication | [[Security and Identity]] | [[Client Identity and API Authorization]] |
 | Work on certificates or trust | [[Security and Identity]] | [[Multi-Client PKI]] |
 | Work on the control plane | [[Control Plane]] | [[Management API]] |
 | Call the control plane manually | [[Control Plane]] | [[How to Use the Management API with Postman]] |

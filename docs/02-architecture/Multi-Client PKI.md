@@ -3,7 +3,7 @@ title: "Multi-Client PKI"
 type: architecture
 doc_status: current
 implementation_status: implemented
-last_verified: "2026-08-09"
+last_verified: "2026-09-02"
 tags:
   - type/architecture
   - area/security
@@ -23,6 +23,10 @@ aliases:
 
 > [!summary] At a glance
 > Each organization can trust managed or external certificate authorities. Clients keep their private keys, submit CSRs, and present independently issued certificates to Envoy; the gateway authorizes the verified SHA-256 fingerprint.
+
+For a first-principles explanation of keys, certificates, CAs, TLS handshakes,
+and the distinction between cryptographic trust and API authorization, start
+with [[TLS and mTLS at the Gateway]].
 
 The standard application onboarding flow registers a client-provided CRT and
 optional public chain on an `AppCredential`. Managed CSR issuance remains an

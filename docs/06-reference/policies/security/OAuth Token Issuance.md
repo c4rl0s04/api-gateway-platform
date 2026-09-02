@@ -3,7 +3,7 @@ title: "OAuth Token Issuance"
 type: policy
 doc_status: current
 implementation_status: implemented
-last_verified: "2026-08-10"
+last_verified: "2026-09-02"
 tags:
   - type/policy
   - area/security
@@ -20,6 +20,10 @@ aliases:
 
 > [!summary] At a glance
 > `oauth-token` is a terminal policy for `POST /oauth/token`. It supports Client Credentials and JWT Bearer Grant and emits RS256 Bearer tokens without forwarding.
+
+For the conceptual flow and the distinction between an assertion and an access
+token, see [[OAuth 2.0 for Machine-to-Machine Access]] and
+[[JWTs, Assertions, and Access Tokens]].
 
 ## Current Support
 

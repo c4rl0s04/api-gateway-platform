@@ -3,7 +3,7 @@ title: API Gateway Platform
 type: map
 doc_status: current
 implementation_status: partial
-last_verified: 2026-08-09
+last_verified: 2026-09-02
 tags:
   - type/map
   - area/project
@@ -34,6 +34,7 @@ configuration management in the control plane.
 - [[06-reference/Command Reference|Command Reference]] - find every supported command and its operational effects.
 - [[04-guides/How to Learn the Gateway with the Lab|Personal Gateway Lab]] - create a disposable real gateway workspace and run its sample.
 - [[04-guides/How to Connect Local Keys to the Playground|Local client keys]] - sign JWT assertions and execute mTLS without uploading private keys.
+- [[01-concepts/Client Identity and API Authorization|Security learning path]] - learn authentication, authorization, TLS, mTLS, OAuth, and JWT from first principles.
 - [[04-guides/How to Document the Project|How to Document the Project]] - create and maintain notes.
 
 ## Main Areas

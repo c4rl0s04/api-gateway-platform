@@ -3,7 +3,7 @@ title: Monorepo and Packages
 type: architecture
 doc_status: current
 implementation_status: partial
-last_verified: 2026-07-27
+last_verified: 2026-08-11
 tags:
   - type/architecture
   - area/project
@@ -11,8 +11,11 @@ sources:
   - package.json
   - packages/shared/package.json
   - packages/database/package.json
+  - packages/pki/package.json
+  - packages/gateway-cli/package.json
   - packages/gateway-core/package.json
   - packages/management-api/package.json
+  - packages/lab-egress/package.json
   - packages/admin-panel/package.json
 aliases: []
 ---
@@ -20,7 +23,7 @@ aliases: []
 # Monorepo and Packages
 
 > [!summary] At a glance
-> npm workspaces coordinate five packages with a deliberate dependency direction from shared contracts and persistence toward runtime applications.
+> npm workspaces coordinate eight packages with a deliberate dependency direction from shared contracts, persistence, and PKI toward runtime applications.
 
 ## Context
 
@@ -32,26 +35,32 @@ scripts delegate build, test, lint, and development tasks to those workspaces.
 ```mermaid
 flowchart TD
     SHARED["@api-gateway/shared"] --> DATABASE["@api-gateway/database"]
-    SHARED --> GATEWAY["gateway-core"]
+    PKI["@api-gateway/pki"] --> GATEWAYCTL["@api-gateway/gatewayctl"]
     DATABASE --> GATEWAY
+    DATABASE --> EGRESS["@api-gateway/lab-egress"]
     DATABASE --> MANAGEMENT["management-api"]
-    MANAGEMENT -. "planned HTTP API" .-> PANEL["admin-panel"]
+    PKI --> MANAGEMENT
+    MANAGEMENT -. "HTTP/BFF" .-> PANEL["admin-panel"]
 ```
 
 | Package | Current responsibility | Status |
 | --- | --- | --- |
 | [[shared]] | Routing, deployment, and policy contracts | Implemented |
 | [[database]] | Prisma schema, client, seeds, and deployment operation | Implemented |
+| [[pki]] | Reusable X.509, CRL, trust-bundle, and client CSR operations | Implemented |
+| [[gatewayctl]] | Local developer CLI and loopback client-key agent | Implemented |
 | [[gateway-core]] | Routing, policy execution, and forwarding | Implemented |
 | [[management-api]] | OIDC-authorized PKI control plane; general gateway CRUD remains partial | Partial |
+| [[lab-egress]] | Isolated Lab egress and constrained upstream forwarding | Implemented |
 | [[admin-panel]] | OIDC session, BFF, and PKI views; proxy/product mutation remains partial | Partial |
-| [[pki]] | Keystore, X.509, CRL, bundles, and client CSR generation | Implemented |
 
 ## Data Flow
 
-`shared` must not depend on runtime packages. `database` owns persistence.
-`gateway-core` consumes validated configuration. The future Management API
-should call database domain operations rather than duplicating invariants.
+`shared` and `pki` must not depend on runtime applications. `database` owns
+persistence. `gateway-core` and `lab-egress` consume validated configuration.
+`gatewayctl` consumes PKI operations but does not access database state. The
+Management API should call database domain operations rather than duplicating
+invariants.
 
 ## Failure Modes
 

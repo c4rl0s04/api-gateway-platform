@@ -3,7 +3,7 @@ title: "mTLS Authentication"
 type: policy
 doc_status: current
 implementation_status: implemented
-last_verified: "2026-07-27"
+last_verified: "2026-09-02"
 tags:
   - type/policy
   - area/security
@@ -20,6 +20,9 @@ aliases:
 
 > [!summary] At a glance
 > `mtls-auth` authorizes the SHA-256 fingerprint Envoy derives from the live client TLS certificate, and only when the immediate connection comes from a configured trusted CIDR.
+
+See [[TLS and mTLS at the Gateway]] for the handshake, CA, certificate, and
+private-key concepts behind this policy.
 
 ## Current Support
 

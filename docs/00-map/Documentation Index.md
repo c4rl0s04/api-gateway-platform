@@ -3,7 +3,7 @@ title: Documentation Index
 type: map
 doc_status: current
 implementation_status: not-applicable
-last_verified: 2026-08-10
+last_verified: 2026-09-02
 tags:
   - type/map
   - area/project
@@ -23,32 +23,37 @@ aliases: []
 
 | Note | Documentation | Implementation | Verified |
 | --- | --- | --- | --- |
-| [[Documentation Home\|API Gateway Platform]] | current | partial | 2026-08-09 |
+| [[Documentation Home\|API Gateway Platform]] | current | partial | 2026-09-02 |
 | [[00-map/Control Plane\|Control Plane]] | current | not-applicable | 2026-08-09 |
 | [[00-map/Current Status\|Current Status]] | current | partial | 2026-08-10 |
 | [[00-map/Data Plane\|Data Plane]] | current | not-applicable | 2026-08-02 |
 | [[00-map/Decision Records\|Decision Records]] | current | not-applicable | 2026-08-10 |
 | [[00-map/Development\|Development]] | current | not-applicable | 2026-08-09 |
 | [[00-map/Operations\|Operations]] | current | not-applicable | 2026-08-09 |
-| [[00-map/Project Map\|Project Map]] | current | partial | 2026-08-09 |
-| [[00-map/Security and Identity\|Security and Identity]] | current | not-applicable | 2026-08-10 |
+| [[00-map/Project Map\|Project Map]] | current | partial | 2026-09-02 |
+| [[00-map/Security and Identity\|Security and Identity]] | current | not-applicable | 2026-09-02 |
 
 ## Concepts
 
 | Note | Documentation | Implementation | Verified |
 | --- | --- | --- | --- |
 | [[01-concepts/Apigee - Overview\|Apigee - Overview]] | current | not-applicable | 2026-07-31 |
+| [[01-concepts/Choosing a Client Authentication Method\|Choosing a Client Authentication Method]] | current | not-applicable | 2026-09-02 |
+| [[01-concepts/Client Identity and API Authorization\|Client Identity and API Authorization]] | current | not-applicable | 2026-09-02 |
 | [[01-concepts/Data Plane vs Control Plane\|Data Plane vs Control Plane]] | current | partial | 2026-08-02 |
-| [[01-concepts/Glossary\|Glossary]] | current | not-applicable | 2026-07-31 |
+| [[01-concepts/Glossary\|Glossary]] | current | not-applicable | 2026-09-02 |
+| [[01-concepts/JWTs, Assertions, and Access Tokens\|JWTs, Assertions, and Access Tokens]] | current | not-applicable | 2026-09-02 |
+| [[01-concepts/OAuth 2.0 for Machine-to-Machine Access\|OAuth 2.0 for Machine-to-Machine Access]] | current | not-applicable | 2026-09-02 |
 | [[01-concepts/Policies in Apigee\|Policies in Apigee]] | current | partial | 2026-07-31 |
 | [[01-concepts/Request Lifecycle in Apigee\|Request Lifecycle in Apigee]] | current | partial | 2026-07-27 |
-| [[01-concepts/What is an API Gateway\|What is an API Gateway?]] | current | not-applicable | 2026-07-27 |
+| [[01-concepts/TLS and mTLS at the Gateway\|TLS and mTLS at the Gateway]] | current | not-applicable | 2026-09-02 |
+| [[01-concepts/What is an API Gateway\|What is an API Gateway?]] | current | not-applicable | 2026-08-11 |
 
 ## Architecture
 
 | Note | Documentation | Implementation | Verified |
 | --- | --- | --- | --- |
-| [[02-architecture/Authentication and Authorization\|Authentication and Authorization]] | current | implemented | 2026-08-10 |
+| [[02-architecture/Authentication and Authorization\|Authentication and Authorization]] | current | implemented | 2026-09-02 |
 | [[02-architecture/Control Plane Flow\|Control Plane Flow]] | current | implemented | 2026-08-02 |
 | [[02-architecture/Data Model\|Data Model]] | current | implemented | 2026-08-09 |
 | [[02-architecture/Deployment Model\|Deployment Model]] | current | implemented | 2026-08-02 |
@@ -56,8 +61,8 @@ aliases: []
 | [[02-architecture/Hot Reload Sync\|Hot Reload Sync]] | current | implemented | 2026-08-09 |
 | [[02-architecture/Local Client Agent Architecture\|Local Client Agent Architecture]] | current | implemented | 2026-08-10 |
 | [[02-architecture/Management API\|Management API]] | current | implemented | 2026-08-09 |
-| [[02-architecture/Monorepo and Packages\|Monorepo and Packages]] | current | partial | 2026-07-27 |
-| [[02-architecture/Multi-Client PKI\|Multi-Client PKI]] | current | implemented | 2026-08-09 |
+| [[02-architecture/Monorepo and Packages\|Monorepo and Packages]] | current | partial | 2026-08-11 |
+| [[02-architecture/Multi-Client PKI\|Multi-Client PKI]] | current | implemented | 2026-09-02 |
 | [[02-architecture/Observability\|Observability]] | current | partial | 2026-07-27 |
 | [[02-architecture/Personal Gateway Lab\|Personal Gateway Lab]] | current | implemented | 2026-08-09 |
 | [[02-architecture/Proxy Revisions and Deployments\|Proxy Revisions and Deployments]] | current | implemented | 2026-08-02 |
@@ -139,12 +144,12 @@ aliases: []
 | [[06-reference/policies/mediation/Extract Variables\|Extract Variables]] | current | planned | 2026-07-27 |
 | [[06-reference/policies/extension/JavaScript Callout\|JavaScript Callout]] | current | planned | 2026-07-27 |
 | [[06-reference/policies/mediation/JSON to XML\|JSON to XML]] | current | planned | 2026-07-27 |
-| [[06-reference/policies/security/JWT Validation\|JWT Validation]] | current | planned | 2026-07-27 |
+| [[06-reference/policies/security/JWT Validation\|JWT Validation]] | current | planned | 2026-09-02 |
 | [[06-reference/policies/extension/Message Logging\|Message Logging]] | current | planned | 2026-07-27 |
-| [[06-reference/policies/security/mTLS Authentication\|mTLS Authentication]] | current | implemented | 2026-07-27 |
-| [[06-reference/policies/security/OAuth 2.0\|OAuth 2.0]] | current | implemented | 2026-07-27 |
-| [[06-reference/policies/security/OAuth Access Token Verification\|OAuth Access Token Verification]] | current | implemented | 2026-07-29 |
-| [[06-reference/policies/security/OAuth Token Issuance\|OAuth Token Issuance]] | current | implemented | 2026-08-10 |
+| [[06-reference/policies/security/mTLS Authentication\|mTLS Authentication]] | current | implemented | 2026-09-02 |
+| [[06-reference/policies/security/OAuth 2.0\|OAuth 2.0]] | current | implemented | 2026-09-02 |
+| [[06-reference/policies/security/OAuth Access Token Verification\|OAuth Access Token Verification]] | current | implemented | 2026-09-02 |
+| [[06-reference/policies/security/OAuth Token Issuance\|OAuth Token Issuance]] | current | implemented | 2026-09-02 |
 | [[06-reference/policies/traffic/Quota\|Quota]] | current | planned | 2026-07-27 |
 | [[06-reference/policies/extension/Raise Fault\|Raise Fault]] | current | planned | 2026-07-27 |
 | [[06-reference/policies/traffic/Rate Limiting\|Rate Limiting]] | current | implemented | 2026-07-27 |

@@ -3,7 +3,7 @@ title: "Authentication and Authorization"
 type: architecture
 doc_status: current
 implementation_status: implemented
-last_verified: "2026-08-10"
+last_verified: "2026-09-02"
 tags:
   - type/architecture
   - area/security
@@ -28,6 +28,16 @@ aliases:
 
 > [!summary] At a glance
 > Applications own credentials; credentials authenticate clients; approved product grants authorize proxies, environments, and scopes. OAuth exchanges supported client authentication for short-lived, environment-bound RS256 access tokens.
+
+## Conceptual Prerequisites
+
+Readers new to API security should begin with
+[[Client Identity and API Authorization]], then use
+[[Choosing a Client Authentication Method]] to compare the four supported
+methods. [[TLS and mTLS at the Gateway]],
+[[OAuth 2.0 for Machine-to-Machine Access]], and
+[[JWTs, Assertions, and Access Tokens]] explain the protocol mechanics used
+below.
 
 ## Context
 

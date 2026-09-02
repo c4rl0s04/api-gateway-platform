@@ -3,7 +3,7 @@ title: "OAuth 2.0"
 type: policy
 doc_status: current
 implementation_status: implemented
-last_verified: 2026-07-27
+last_verified: 2026-09-02
 tags:
   - type/policy
   - area/policies
@@ -17,6 +17,11 @@ aliases: []
 
 > [!summary] At a glance
 > The gateway implements two machine-to-machine token grants and verifies the resulting signed access token on business endpoints.
+
+For the concepts behind the exchange, begin with
+[[OAuth 2.0 for Machine-to-Machine Access]] and
+[[JWTs, Assertions, and Access Tokens]]. This note records the exact supported
+OAuth surface.
 
 ## Current Support
 

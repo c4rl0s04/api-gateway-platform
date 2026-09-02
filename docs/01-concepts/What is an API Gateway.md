@@ -3,7 +3,7 @@ title: "What is an API Gateway?"
 type: concept
 doc_status: current
 implementation_status: not-applicable
-last_verified: 2026-07-27
+last_verified: 2026-08-11
 tags:
   - type/concept
   - area/project
@@ -58,11 +58,16 @@ The backend services (rooms) never need to worry about who's knocking — the fr
 └──────────┘       └───────────────┘       └──────────────────┘
 ```
 
+In this project, the implemented flow is:
+
 1. **Client** sends a request (e.g., `GET /api/users`)
-2. **API Gateway** matches the request to a configured proxy via the base path
-3. Gateway applies **policies** (auth, rate limiting, transformation)
-4. Gateway **forwards** the request to the correct backend service
-5. Backend **responds**, gateway applies response policies, and returns the result to the client
+2. **API Gateway** resolves the request host, then matches a configured proxy
+   via its base path and an explicit endpoint.
+3. Gateway applies its implemented **request policies** (for example API key,
+   OAuth, mTLS, and rate limiting).
+4. Gateway **forwards** the request to the configured backend service.
+5. Gateway relays the backend response to the client. Response-side policies
+   and transformations are planned, not currently implemented.
 
 ---
 
